@@ -1,0 +1,28 @@
+{
+  "name": "project-4",
+  "version": "1.0.0",
+  "description": "Job application tracker REST API with Express, Supabase and TypeScript, deployed on Vercel",
+  "scripts": {
+    "dev": "node --watch --env-file=.env server.ts",
+    "typecheck": "tsc",
+    "start": "node --env-file=.env server.ts",
+    "types": "npx supabase gen types typescript --project-id ootjxgbaesqvhifzadly --schema public > data/database.types.ts"
+  },
+  "author": "Tavish Chen",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
