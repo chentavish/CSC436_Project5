@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getApplications } from './api.js';
+import { getApplications, addApplication } from './api.js';
+import AddApplicationForm from './components/AddApplicationForm.jsx';
 
 export default function App() {
   const [status, setStatus] = useState('loading');
@@ -18,9 +19,15 @@ export default function App() {
       });
   }, []);
 
+  async function handleAdd(application) {
+    const saved = await addApplication(application);
+    setApplications((current) => [saved, ...current]);
+  }
+  
   return (
     <main className="page">
       <h1>Job Application Tracker</h1>
+      <AddApplicationForm onAdd={handleAdd} />
       {status === 'loading' && <p>Loading...</p>}
       {status === 'error' && <p className="error">{error}</p>}
       {status === 'ready' && (

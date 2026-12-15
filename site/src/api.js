@@ -10,8 +10,18 @@ async function request(path, options = {}) {
   }
   if (response.status === 204) return null;
   const body = await response.json();
-  if (!response.ok) throw new Error(body.error ?? `Request failed with status ${response.status}`);
+  if (!response.ok) {
+    const details = body.problems ? `: ${body.problems.join(', ')}` : '';
+    throw new Error(`${body.error ?? `Request failed with status ${response.status}`}${details}`);
+  }
   return body;
 }
 
 export const getApplications = () => request('/api/applications');
+
+export const addApplication = (application) =>
+  request('/api/applications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(application),
+  });
