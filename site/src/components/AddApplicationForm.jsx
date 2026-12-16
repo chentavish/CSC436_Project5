@@ -1,6 +1,5 @@
 import { useState } from 'react';
-
-const STATUSES = ['applied', 'interview', 'offer', 'rejected'];
+import { STATUSES } from '../statuses.js';
 
 export default function AddApplicationForm({ onAdd }) {
   const [company, setCompany] = useState('');
@@ -27,14 +26,28 @@ export default function AddApplicationForm({ onAdd }) {
 
   return (
     <form className="add-form" onSubmit={handleSubmit}>
-      <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Company" aria-label="Company" />
-      <input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Role" aria-label="Role" />
+      <input
+        value={company}
+        onChange={(e) => setCompany(e.target.value)}
+        placeholder="Company"
+        aria-label="Company"
+      />
+      <input
+        value={role}
+        onChange={(e) => setRole(e.target.value)}
+        placeholder="Role"
+        aria-label="Role"
+      />
       <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
         {STATUSES.map((s) => (
-          <option key={s} value={s}>{s}</option>
+          <option key={s} value={s}>
+            {s}
+          </option>
         ))}
       </select>
-      <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Add'}</button>
+      <button type="submit" disabled={saving}>
+        {saving ? 'Saving...' : 'Add'}
+      </button>
       {error && <p className="error">{error}</p>}
     </form>
   );

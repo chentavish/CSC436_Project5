@@ -25,3 +25,12 @@ export const addApplication = (application) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(application),
   });
+
+export const updateApplication = (id, changes) =>
+  request(`/api/applications/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  });
+
+export const deleteApplication = (id) => request(`/api/applications/${id}`, { method: 'DELETE' });
