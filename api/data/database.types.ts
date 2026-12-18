@@ -23,7 +23,9 @@ export type Database = {
           notes: string | null
           role: string
           status: string
+          user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           applied_on?: string
           company: string
@@ -32,6 +34,7 @@ export type Database = {
           notes?: string | null
           role: string
           status?: string
+          user_id?: string | null
         }
         Update: {
           applied_on?: string
@@ -41,6 +44,7 @@ export type Database = {
           notes?: string | null
           role?: string
           status?: string
+          user_id?: string | null
         }
         Relationships: []
       }

@@ -12,9 +12,16 @@ export type ApplicationFilters = {
   company?: string;
 };
 
-export async function listApplications(filters: ApplicationFilters = {}): Promise<Application[]> {
+export async function listApplications(
+  userId: string,
+  filters: ApplicationFilters = {},
+): Promise<Application[]> {
   const { status, company } = filters;
-  let query = supabase.from('applications').select('*').order('applied_on', { ascending: false });
+  let query = supabase
+    .from('applications')
+    .select('*')
+    .eq('user_id', userId)
+    .order('applied_on', { ascending: false });
   if (status) query = query.ilike('status', status);
   if (company) query = query.ilike('company', `%${company}%`);
 
@@ -23,11 +30,12 @@ export async function listApplications(filters: ApplicationFilters = {}): Promis
   return data;
 }
 
-export async function getApplication(id: number): Promise<Application | null> {
+export async function getApplication(userId: string, id: number): Promise<Application | null> {
   const { data, error } = await supabase
     .from('applications')
     .select('*')
     .eq('id', id)
+    .eq('user_id', userId)
     .maybeSingle();
   if (error) throw error;
   return data;
@@ -40,6 +48,7 @@ export async function createApplication(application: NewApplication): Promise<Ap
 }
 
 export async function updateApplication(
+  userId: string,
   id: number,
   changes: ApplicationChanges,
 ): Promise<Application | null> {
@@ -47,14 +56,20 @@ export async function updateApplication(
     .from('applications')
     .update(changes)
     .eq('id', id)
+    .eq('user_id', userId)
     .select()
     .maybeSingle();
   if (error) throw error;
   return data;
 }
 
-export async function deleteApplication(id: number): Promise<boolean> {
-  const { data, error } = await supabase.from('applications').delete().eq('id', id).select();
+export async function deleteApplication(userId: string, id: number): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('applications')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', userId)
+    .select();
   if (error) throw error;
   return data.length > 0;
 }

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import type { Request } from 'express';
 import * as applications from '../services/applications.ts';
 import type { NewApplication, ApplicationChanges } from '../services/applications.ts';
 import { checkId, validateApplication, validateApplicationPatch } from '../middleware/validate.ts';
@@ -7,12 +8,17 @@ const router = Router();
 
 const notFoundMsg = (id: unknown) => ({ error: `No application with id ${String(id)}` });
 
+function userId(req: Request): string {
+  if (!req.user) throw new Error('requireAuth must run before this route');
+  return req.user.id;
+}
+
 function text(value: unknown): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
 router.get('/', async (req, res) => {
-  const list = await applications.listApplications({
+  const list = await applications.listApplications(userId(req), {
     status: text(req.query.status),
     company: text(req.query.company),
   });
@@ -20,7 +26,7 @@ router.get('/', async (req, res) => {
 });
 
 router.get('/:id', checkId, async (req, res) => {
-  const application = await applications.getApplication(Number(req.params.id));
+  const application = await applications.getApplication(userId(req), Number(req.params.id));
   if (!application) return res.status(404).json(notFoundMsg(req.params.id));
   res.json(application);
 });
@@ -33,6 +39,7 @@ router.post('/', validateApplication, async (req, res) => {
     status,
     applied_on,
     notes,
+    user_id: userId(req),
   };
   const saved = await applications.createApplication(newApplication);
   res.status(201).json(saved);
@@ -47,13 +54,13 @@ router.patch('/:id', checkId, validateApplicationPatch, async (req, res) => {
   if (applied_on !== undefined) changes.applied_on = applied_on;
   if (notes !== undefined) changes.notes = notes;
 
-  const updated = await applications.updateApplication(Number(req.params.id), changes);
+  const updated = await applications.updateApplication(userId(req), Number(req.params.id), changes);
   if (!updated) return res.status(404).json(notFoundMsg(req.params.id));
   res.json(updated);
 });
 
 router.delete('/:id', checkId, async (req, res) => {
-  const deleted = await applications.deleteApplication(Number(req.params.id));
+  const deleted = await applications.deleteApplication(userId(req), Number(req.params.id));
   if (!deleted) return res.status(404).json(notFoundMsg(req.params.id));
   res.status(204).end();
 });
