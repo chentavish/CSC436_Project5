@@ -114,3 +114,27 @@ button:disabled {
 .empty {
   color: var(--muted);
 }
+
+.top {
+  margin-bottom: 24px;
+}
+
+.top h1 {
+  margin-bottom: 8px;
+}
+
+.who {
+  margin: 0;
+  color: var(--muted);
+}
+
+.auth-box {
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+}
+
+.auth-box h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
