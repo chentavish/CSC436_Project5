@@ -3,6 +3,7 @@ import cors from 'cors';
 import { config } from './config/env.ts';
 import { logger } from './middleware/logger.ts';
 import { notFound, errorHandler } from './middleware/errors.ts';
+import { requireAuth } from './middleware/requireAuth.ts';
 import applicationsRouter from './routes/applications.ts';
 
 const app = express();
@@ -28,7 +29,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.use('/api/applications', applicationsRouter);
+app.use('/api/applications', requireAuth, applicationsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
