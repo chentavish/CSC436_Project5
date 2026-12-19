@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js';
 
 const raw = import.meta.env.VITE_API_URL;
-export const API_URL = raw ? raw.trim().replace(/\/+$/, '') : null;
+const API_URL = raw ? raw.trim().replace(/\/+$/, '') : null;
 
 async function request(path, options = {}) {
   const { data } = await supabase.auth.getSession();
