@@ -1,0 +1,124 @@
+# Attacker test: user B tries to get at user A's data
+# Reads SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and the TEST_ lines from api/.env
+# Run requests in order
+
+@api = https://csc-436-project5.vercel.app
+# @api = http://localhost:3000
+@supabase = {{$dotenv SUPABASE_URL}}
+@key = {{$dotenv SUPABASE_PUBLISHABLE_KEY}}
+
+### Setup: log in as user A (expect 200)
+# @name loginA
+POST {{supabase}}/auth/v1/token?grant_type=password
+apikey: {{key}}
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv TEST_A_EMAIL}}",
+  "password": "{{$dotenv TEST_A_PASSWORD}}"
+}
+
+### Setup: log in as user B (expect 200)
+# @name loginB
+POST {{supabase}}/auth/v1/token?grant_type=password
+apikey: {{key}}
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv TEST_B_EMAIL}}",
+  "password": "{{$dotenv TEST_B_PASSWORD}}"
+}
+
+### Setup: user A adds an application (expect 201)
+# @name created
+POST {{api}}/api/applications
+Authorization: Bearer {{loginA.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "company": "Private Co",
+  "role": "Only A should see this"
+}
+
+
+### API 1: no token (expect 401)
+GET {{api}}/api/applications
+
+### API 2: fake token (expect 401)
+GET {{api}}/api/applications
+Authorization: Bearer not.a.real.token
+
+### API 3: user B reads user A's application (expect 404)
+GET {{api}}/api/applications/{{created.response.body.$.id}}
+Authorization: Bearer {{loginB.response.body.$.access_token}}
+
+### API 4: user B edits user A's application (expect 404)
+PATCH {{api}}/api/applications/{{created.response.body.$.id}}
+Authorization: Bearer {{loginB.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "status": "rejected"
+}
+
+### API 5: user B deletes user A's application (expect 404)
+DELETE {{api}}/api/applications/{{created.response.body.$.id}}
+Authorization: Bearer {{loginB.response.body.$.access_token}}
+
+
+### Side door 1: read the table with only the public key (expect 401 permission denied)
+GET {{supabase}}/rest/v1/applications?select=*
+apikey: {{key}}
+
+### Side door 2: write to the table with only the public key (expect 401 permission denied)
+POST {{supabase}}/rest/v1/applications
+apikey: {{key}}
+Content-Type: application/json
+
+{
+  "company": "Hacker Inc",
+  "role": "Intruder"
+}
+
+### Side door 3: user B reads user A's row (expect 200 with [])
+GET {{supabase}}/rest/v1/applications?id=eq.{{created.response.body.$.id}}
+apikey: {{key}}
+Authorization: Bearer {{loginB.response.body.$.access_token}}
+
+### Side door 4: user B edits user A's row (expect 200 with [], nothing changed)
+PATCH {{supabase}}/rest/v1/applications?id=eq.{{created.response.body.$.id}}
+apikey: {{key}}
+Authorization: Bearer {{loginB.response.body.$.access_token}}
+Content-Type: application/json
+Prefer: return=representation
+
+{
+  "status": "rejected"
+}
+
+### Side door 5: user B adds a row owned by user A (expect 403 row level security)
+POST {{supabase}}/rest/v1/applications
+apikey: {{key}}
+Authorization: Bearer {{loginB.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "company": "Fake Co",
+  "role": "Planted",
+  "user_id": "{{loginA.response.body.$.user.id}}"
+}
+
+### Side door 6: user B deletes user A's row (expect 200 with [], nothing deleted)
+DELETE {{supabase}}/rest/v1/applications?id=eq.{{created.response.body.$.id}}
+apikey: {{key}}
+Authorization: Bearer {{loginB.response.body.$.access_token}}
+Prefer: return=representation
+
+
+### Proof: user A's application is still there and still "applied" (expect 200)
+GET {{api}}/api/applications/{{created.response.body.$.id}}
+Authorization: Bearer {{loginA.response.body.$.access_token}}
+
+### Cleanup: user A deletes it (expect 204)
+DELETE {{api}}/api/applications/{{created.response.body.$.id}}
+Authorization: Bearer {{loginA.response.body.$.access_token}}
