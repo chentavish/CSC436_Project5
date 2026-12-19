@@ -18,6 +18,9 @@ export function errorHandler(err: ErrorLike, req: Request, res: Response, next: 
   if (err.type === 'entity.too.large') {
     return res.status(413).json({ error: 'Request body is too large' });
   }
+  if (err.code === '42501') {
+    return res.status(403).json({ error: 'Not allowed' });
+  }
   console.error('Error:', err.code ?? '', err.message);
   res.status(err.status ?? 500).json({ error: 'Something went wrong on the server' });
 }
