@@ -22,6 +22,9 @@ export default function AuthBox() {
   return (
     <form className="auth-box" onSubmit={logIn}>
       <h2>Log in to see your applications</h2>
+      <p className="muted">
+        Keep track of every job you apply to. Your list is private to your account.
+      </p>
       <input
         type="email"
         value={email}

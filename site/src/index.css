@@ -6,6 +6,11 @@
   --border: #d9dde3;
   --accent: #2f6fdb;
   --danger: #c62828;
+  --on-accent: #fff;
+  --applied: #2f6fdb;
+  --interview: #b86e00;
+  --offer: #1a7f37;
+  --rejected: #6e7781;
   font:
     16px/1.5 system-ui,
     'Segoe UI',
@@ -25,22 +30,41 @@
     --border: #33363f;
     --accent: #7aa7ff;
     --danger: #ff8a80;
+    --on-accent: #0d1117;
+    --applied: #7aa7ff;
+    --interview: #f2b84b;
+    --offer: #56d364;
+    --rejected: #8b929c;
   }
+}
+
+[data-status='applied'] {
+  --status: var(--applied);
+}
+[data-status='interview'] {
+  --status: var(--interview);
+}
+[data-status='offer'] {
+  --status: var(--offer);
+}
+[data-status='rejected'] {
+  --status: var(--rejected);
 }
 
 body {
   margin: 0;
 }
 .page {
-  max-width: 720px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 32px 16px;
-}
-h1 {
-  margin: 0 0 24px;
+  padding: 40px 16px;
 }
 h3 {
   margin: 0;
+}
+.muted {
+  margin: 0;
+  color: var(--muted);
 }
 
 input,
@@ -53,33 +77,125 @@ button {
   background: var(--card);
   color: var(--text);
 }
+input:focus,
+select:focus,
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
 button {
   cursor: pointer;
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
+  transition:
+    filter 0.15s,
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.1);
 }
 button.ghost {
   background: transparent;
   color: var(--text);
   border-color: var(--border);
 }
+button.ghost:hover:not(:disabled) {
+  filter: none;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+button.danger:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
 button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.top.center {
+  justify-content: center;
+  text-align: center;
+}
+.top h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.auth-box {
+  display: grid;
+  gap: 12px;
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.auth-box h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.auth-box .actions button {
+  flex: 1;
 }
 
 .add-form {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 .add-form input {
   flex: 1 1 160px;
+  min-width: 0;
+  background: var(--bg);
+}
+.add-form select {
+  background: var(--bg);
 }
 .add-form .error {
   flex-basis: 100%;
+  margin: 0;
+}
+
+.summary {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.summary li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--status, var(--text));
+  background: color-mix(in srgb, var(--status, var(--muted)) 14%, transparent);
+  font-weight: 500;
 }
 
 .cards {
@@ -95,10 +211,16 @@ button:disabled {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 16px;
+  padding: 16px 16px 16px 20px;
   background: var(--card);
   border: 1px solid var(--border);
+  border-left: 4px solid var(--status, var(--border));
   border-radius: 12px;
+}
+.card select {
+  color: var(--status);
+  font-weight: 500;
+  background: color-mix(in srgb, var(--status) 10%, var(--card));
 }
 .meta {
   margin: 4px 0 0;
@@ -113,28 +235,6 @@ button:disabled {
 }
 .empty {
   color: var(--muted);
-}
-
-.top {
-  margin-bottom: 24px;
-}
-
-.top h1 {
-  margin-bottom: 8px;
-}
-
-.who {
-  margin: 0;
-  color: var(--muted);
-}
-
-.auth-box {
-  display: grid;
-  gap: 12px;
-  max-width: 360px;
-}
-
-.auth-box h2 {
-  margin: 0;
-  font-size: 1.1rem;
+  text-align: center;
+  padding: 32px 0;
 }

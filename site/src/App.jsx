@@ -80,15 +80,15 @@ export default function App() {
 
   return (
     <main className="page">
-      <header className="top">
+      <header className={session ? 'top' : 'top center'}>
         <h1>Job Application Tracker</h1>
         {session && (
-          <p className="who">
-            Logged in as {session.user.email}{' '}
+          <div className="who">
+            <span>Logged in as {session.user.email}</span>
             <button className="ghost" onClick={handleLogOut}>
               Log out
             </button>
-          </p>
+          </div>
         )}
       </header>
 
