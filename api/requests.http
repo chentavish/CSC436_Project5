@@ -1,8 +1,23 @@
 # Job Application Tracker API test requests
 # Start the server then click "Send Request" 
+# Run "Log in" first. It uses SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and the TEST_A lines in api/.env
 
 @base = http://localhost:3000
-# @base = https://csc-436-project4-orpin.vercel.app
+# @base = https://csc-436-project5.vercel.app
+@supabase = {{$dotenv SUPABASE_URL}}
+@key = {{$dotenv SUPABASE_PUBLISHABLE_KEY}}
+@token = {{login.response.body.access_token}}
+
+### Log in as test user A (expect 200)
+# @name login
+POST {{supabase}}/auth/v1/token?grant_type=password
+apikey: {{key}}
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv TEST_A_EMAIL}}",
+  "password": "{{$dotenv TEST_A_PASSWORD}}"
+}
 
 ### Health check (expect 200)
 GET {{base}}/api/health
@@ -10,27 +25,33 @@ GET {{base}}/api/health
 ### API info
 GET {{base}}/
 
+### Read: no token (expect 401)
+GET {{base}}/api/applications
+
 ### Read: every application, newest first
 GET {{base}}/api/applications
+Authorization: Bearer {{token}}
 
 ### Filter: only interviews
 GET {{base}}/api/applications?status=interview
+Authorization: Bearer {{token}}
 
 ### Filter: company name contains "goo"
 GET {{base}}/api/applications?company=goo
-
-### Read: one application
-GET {{base}}/api/applications/2
+Authorization: Bearer {{token}}
 
 ### Read: an id that does not exist (expect 404)
 GET {{base}}/api/applications/99
+Authorization: Bearer {{token}}
 
 ### Read: an id that is not a number (expect 404, not 500)
 GET {{base}}/api/applications/two
+Authorization: Bearer {{token}}
 
 ### Create: a good application (expect 201 with a new id)
 # @name created
 POST {{base}}/api/applications
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -39,8 +60,13 @@ Content-Type: application/json
   "notes": "Found on LinkedIn"
 }
 
+### Read: one application, the one you just created
+GET {{base}}/api/applications/{{created.response.body.id}}
+Authorization: Bearer {{token}}
+
 ### Create: a bad application (expect 400 with a list of problems)
 POST {{base}}/api/applications
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -51,12 +77,14 @@ Content-Type: application/json
 
 ### Create: broken JSON (expect 400)
 POST {{base}}/api/applications
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "company": "oops
 
 ### Update: the one you just created (expect 200)
 PATCH {{base}}/api/applications/{{created.response.body.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -64,13 +92,15 @@ Content-Type: application/json
 }
 
 ### Update: an empty body (expect 400)
-PATCH {{base}}/api/applications/2
+PATCH {{base}}/api/applications/{{created.response.body.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {}
 
 ### Update: an id that does not exist (expect 404)
 PATCH {{base}}/api/applications/99
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -79,6 +109,7 @@ Content-Type: application/json
 
 ### Delete: the one you just created (expect 204, run again for 404)
 DELETE {{base}}/api/applications/{{created.response.body.id}}
+Authorization: Bearer {{token}}
 
 ### A route that does not exist (expect JSON 404)
 GET {{base}}/api/jobs
