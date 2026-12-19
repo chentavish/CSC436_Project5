@@ -21,6 +21,7 @@ function list(name: string): string[] {
 export const config = Object.freeze({
   supabaseUrl: required('SUPABASE_URL'),
   supabaseSecretKey: required('SUPABASE_SECRET_KEY'),
+  supabasePublishableKey: required('SUPABASE_PUBLISHABLE_KEY'),
   port: Number(process.env.PORT ?? 3000),
   corsOrigins: list('CORS_ORIGINS'),
   runningOnVercel: process.env.VERCEL === '1',

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { supabase } from '../data/supabase.ts';
+import { supabase, supabaseAs } from '../data/supabase.ts';
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.get('Authorization') ?? '';
@@ -15,5 +15,6 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 
   req.user = data.user;
+  req.db = supabaseAs(token);
   next();
 }
