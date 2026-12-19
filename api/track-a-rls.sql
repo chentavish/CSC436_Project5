@@ -1,5 +1,8 @@
 -- Track A: each user can only read, add, edit and delete their own applications.
 -- Reading is private: visitors who are not logged in get nothing.
+-- Run setup.sql first, then this file.
+
+alter table applications add column if not exists user_id uuid references auth.users (id) on delete cascade;
 
 alter table applications alter column user_id set default auth.uid();
 
